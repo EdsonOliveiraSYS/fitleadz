@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prospecção · FitLeadz</title>
 <link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./prospecting.css">
-<script type="module" src="./prospeccao-online.js"></script>
+<script type="module" src="./prospeccao-online.js?v=6"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><img class="brand-logo" src="./zentryxfit.svg" alt="ZentryxFit" width="40" height="40"> FitLeadz</a><div class="actions"><a href="./admin.html">Painel de leads</a><button type="button" class="secondary" id="sign-out">Sair</button></div></header>
@@ -17,9 +17,11 @@
 <label>Região<select name="macroregiao"><option value="">Brasil inteiro</option><option>Norte</option><option>Nordeste</option><option>Centro-Oeste</option><option>Sudeste</option><option>Sul</option></select></label>
 <label>Estado<select name="uf"><option value="">Todos os estados</option></select></label>
 <label>Cidade<input name="cidade" placeholder="Ex. São Paulo"></label>
+<label>Porte<select name="porte"><option value="">Micro e pequeno porte</option><option value="Micro">Microempresa</option><option value="Pequena">Empresa de pequeno porte</option></select></label>
 </div>
+<label class="check"><input type="checkbox" name="interior" value="sim"> Só interior (excluir capitais)</label>
 <details><summary>Mais filtros</summary>
-<div class="filters"><label>Nome da empresa<input name="nome"></label><label>Limite de resultados<input type="number" name="limite" value="100" min="1" max="1000"></label></div>
+<div class="filters"><label>Nome da empresa<input name="nome"></label><label>Limite de resultados<input type="number" name="limite" value="100" min="1" max="1000"></label><label>Abertas a partir de<input type="date" name="abertura_de"></label><label>Abertas até<input type="date" name="abertura_ate"></label></div>
 <label class="check"><input type="checkbox" name="telefone" value="sim"> Com telefone</label>
 <label class="check"><input type="checkbox" name="email" value="sim"> Com e-mail</label>
 </details>
@@ -34,5 +36,5 @@
 <p id="count" aria-live="polite">Faça uma busca para ver os resultados.</p>
 <div class="table-scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
 </section>
-<p class="attribution">Empresas ativas de pequeno porte · CNPJ de novembro de 2026. <a href="https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11">Fonte dos dados</a></p>
+<p class="attribution">Empresas ativas · CNPJ de novembro de 2026. Academias incluem microempresas e empresas de pequeno porte. <a href="https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11">Fonte dos dados</a></p>
 </main></body></html>

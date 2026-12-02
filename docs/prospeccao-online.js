@@ -7,11 +7,11 @@ const fields=form.elements;
 const storageKey='fitleadz-admin:'+new URL('./admin.html',location.href).pathname;
 const columns=[
   ['nome','Empresa'],['registro','CNPJ'],['regiao','UF'],['cidade','Cidade'],
-  ['telefone','Telefone'],['email','E-mail'],['razao','Razão social'],
+  ['telefone','Telefone'],['email','E-mail'],['porte','Porte'],['abertura','Abertura'],['razao','Razão social'],
   ['endereco','Endereço'],['codigo','CNAE']
 ];
 let records=[];
-const selected=new Set(columns.slice(0,6).map(([key])=>key));
+const selected=new Set(columns.slice(0,8).map(([key])=>key));
 const activeColumns=()=>columns.filter(([key])=>selected.has(key));
 
 function regions() {
@@ -90,7 +90,14 @@ form.onsubmit=async event=>{
     params.set('regiao',params.get('uf')||'');
     const {filters,limit}=pilotFilters(params);
     filters.set('codigo','eq.'+params.get('categoria'));
-    filters.set('select',filters.get('select')+',codigo');
+    filters.set('select',filters.get('select')+',codigo,porte,abertura');
+    if (params.get('porte')) filters.set('porte','eq.'+params.get('porte'));
+    if (params.get('interior') === 'sim') filters.set('eh_capital','eq.false');
+    const from = params.get('abertura_de');
+    const to = params.get('abertura_ate');
+    if (from && to && from > to) throw new Error('A data inicial deve vir antes da data final.');
+    if (from) filters.append('abertura','gte.'+from);
+    if (to) filters.append('abertura','lte.'+to);
     const accessToken=await token();
     const matches=[];
     while(matches.length<=limit){
