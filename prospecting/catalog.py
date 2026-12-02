@@ -2,6 +2,7 @@ import argparse
 import csv
 import io
 import itertools
+import os
 import re
 from pathlib import Path
 from zipfile import ZipFile
@@ -10,7 +11,7 @@ import duckdb
 import cnpj_parquet
 
 ROOT = Path(__file__).resolve().parent
-DB = ROOT / 'catalog.duckdb'
+DB = Path(os.environ.get('FITLEADZ_CATALOG_DB', ROOT / 'catalog.duckdb'))
 FIELDS = 'id nome razao registro pais regiao cidade atividade codigo setor porte funcionarios vendas ano situacao telefone email site redes endereco fonte'.split()
 NUMBERS = {'funcionarios', 'vendas', 'ano'}
 TABLES = {'br': 'receita', 'cl': 'sii'}

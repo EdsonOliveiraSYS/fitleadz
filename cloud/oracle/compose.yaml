@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: cloud/Dockerfile
+    environment:
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Configure a chave pública do Supabase}
+      FITLEADZ_CATALOG_DB: /home/fitleadz/app/dados/catalog.duckdb
+    volumes:
+      - prospecting-data:/home/fitleadz/app/dados
+    restart: unless-stopped
+  https:
+    image: caddy:2-alpine
+    environment:
+      FITLEADZ_HOST: ${FITLEADZ_HOST:?Configure o domínio HTTPS}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+volumes:
+  prospecting-data:
+  caddy-data:
+  caddy-config:

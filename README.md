@@ -67,7 +67,9 @@ O FitLeadz também pode consultar diretamente a competência 2026-11 do espelho 
 
 - [CNPJ Aberto, competência 2026-11](https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11)
 
-## Publicar a prospecção no Hugging Face gratuito
+## Publicar a prospecção no Hugging Face
+
+Novos Spaces Docker podem exigir PRO. O Hugging Face retornou HTTP 402 ao criar o Space deste projeto. Para implantação sem assinatura, consulte a seção Oracle Cloud Always Free. 
 
 1. Crie uma conta em https://huggingface.co/join e confirme o e-mail. Em **Settings → Access Tokens**, crie uma credencial de escrita para publicação. Autentique o CLI somente no seu terminal. A credencial não deve ir no GitHub, no site ou no chat.
 2. Em um ambiente Python com as dependências de `cloud/requirements.txt`, autentique e publique a partir da raiz do repositório:
@@ -85,3 +87,16 @@ O FitLeadz também pode consultar diretamente a competência 2026-11 do espelho 
 
 - [Criar conta Hugging Face](https://huggingface.co/join)
 - [Docker Spaces](https://huggingface.co/docs/hub/spaces-sdks-docker)
+
+## Oracle Cloud Always Free
+
+O GitHub Pages continua publicando a interface. A VM executa o motor de busca, e o navegador gera o CSV e o Excel. O proxy Caddy atende HTTPS. O Supabase verifica se a sessão pertence a um administrador antes de aceitar uma busca.
+
+1. Crie a conta [Oracle Cloud Free Tier](https://signup.oraclecloud.com/) e mantenha o tipo de conta gratuito. Na região principal, crie uma instância Ubuntu ARM `VM.Standard.A1.Flex` identificada como **Always Free eligible**. Use até **2 OCPUs e 12 GB** dentro da franquia disponível na conta. Use o volume de inicialização padrão dentro da franquia e um IPv4 público. Se a região estiver sem capacidade gratuita, aguarde ou tente outro domínio de disponibilidade da mesma região.
+2. Na criação da VM, adicione a chave SSH pública fornecida para o FitLeadz. Na rede da VM, permita TCP 80 e 443 da internet para HTTPS. Restrinja TCP 22 ao endereço IP público do administrador; combine essa regra com o firewall da VM. A porta 7860 fica apenas entre os contêineres.
+3. Use um nome DNS apontando para o IPv4 público. Se não houver domínio próprio, pode-se testar `IP-COM-HÍFENS.sslip.io`. Na VM, clone `https://github.com/EdsonOliveiraSYS/fitleadz.git` e rode `bash cloud/oracle/iniciar.sh SEU_HOST` na raiz. O script instala Docker, inicia o Caddy e usa volumes locais persistentes para as bases. As fontes podem levar alguns minutos para preparar na primeira execução.
+4. Verifique `https://SEU_HOST/health`, confirme `ready` para cada fonte e confira que a busca rejeita uma chamada anônima. A seguir, defina `https://SEU_HOST` em `docs/cloud-config.js`, publique no GitHub Pages e teste o fluxo com login, filtros e exportação no site.
+5. Para diagnosticar por SSH, execute `sudo docker compose -f cloud/oracle/compose.yaml ps` e `sudo docker compose -f cloud/oracle/compose.yaml logs --tail=100 api https` na raiz. A Oracle pode recolher instâncias Always Free ociosas de acordo com sua política.
+
+- [Recursos Always Free da Oracle](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+- [HTTPS automático do Caddy](https://caddyserver.com/docs/automatic-https)

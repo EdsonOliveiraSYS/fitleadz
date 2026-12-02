@@ -24,7 +24,7 @@ let truncated = false;
 let loading = false;
 let controller;
 const local = ['127.0.0.1','localhost'].includes(location.hostname) && location.port === '8766';
-const cloud = /^https:\/\/[a-z0-9-]+\.hf\.space$/.test(cloudProspectingUrl) ? cloudProspectingUrl : '';
+const cloud = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(cloudProspectingUrl) ? cloudProspectingUrl : '';
 const enabled = local || Boolean(cloud);
 const sessionKey = 'fitleadz-admin:' + new URL('./admin.html',location.href).pathname;
 $('setup').hidden = enabled;

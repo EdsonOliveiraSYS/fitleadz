@@ -1,0 +1,8 @@
+**
+!prospecting/
+!prospecting/requirements.txt
+!prospecting/cloud_server.py
+!prospecting/catalog.py
+!prospecting/cnpj_parquet.py
+!prospecting/baixar_cnpj_parquet.py
+!prospecting/download.py
