@@ -1,6 +1,7 @@
 import {$, api, element} from './core.js';
 import {tableFile,downloadFile} from './export.js';
 import {regioes,pilotFilters} from './piloto-cnpj.js';
+import {municipios} from './municipios-br.js';
 
 const form=$('search');
 const fields=form.elements;
@@ -14,10 +15,28 @@ let records=[];
 const selected=new Set(columns.slice(0,8).map(([key])=>key));
 const activeColumns=()=>columns.filter(([key])=>selected.has(key));
 
-function regions() {
-  const ufs=regioes[fields.macroregiao.value] || Object.values(regioes).flat().sort();
-  fields.uf.replaceChildren(new Option('Todos os estados',''),...ufs.map(uf=>new Option(uf,uf)));
+const cityKey=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim().replace(/\s+/g,' ');
+const allUfs=Object.keys(municipios);
+const ufsForRegion=()=>regioes[fields.macroregiao.value] || allUfs;
+const selectedUfs=()=>fields.uf.value?[fields.uf.value]:ufsForRegion();
+function cityMatches(term, exact){
+  const key=cityKey(term);
+  if(!key) return [];
+  return selectedUfs().flatMap(uf=>(municipios[uf] || [])
+    .filter(city=>exact?cityKey(city)===key:cityKey(city).startsWith(key))
+    .map(city=>({uf,city})));
 }
+function suggestCities(){
+  const input=fields.cidade.value;
+  const suggestions=input.trim().length<2?[]:cityMatches(input,false).slice(0,30);
+  $('municipios-sugeridos').replaceChildren(...suggestions.map(({city,uf})=>new Option(uf,city)));
+}
+function regions(){
+  fields.uf.replaceChildren(new Option('Todos os estados',''),...ufsForRegion().map(uf=>new Option(uf,uf)));
+  suggestCities();
+}
+fields.cidade.oninput=suggestCities;
+fields.uf.onchange=suggestCities;
 $('sign-out').onclick=async event=>{
   event.currentTarget.disabled=true;
   try{
@@ -87,7 +106,13 @@ form.onsubmit=async event=>{
   $('count').textContent='';
   try{
     const params=new URLSearchParams(new FormData(form));
-    params.set('regiao',params.get('uf')||'');
+    const city=params.get('cidade')||'';
+    const matchesInCatalog=cityMatches(city,true);
+    if(matchesInCatalog.length>1){
+      throw new Error('Há mais de um município com esse nome. Selecione o estado: '+matchesInCatalog.map(match=>match.uf).join(', ')+'.');
+    }
+    params.set('cidade',matchesInCatalog[0]?.city || cityKey(city));
+    params.set('regiao',params.get('uf')||matchesInCatalog[0]?.uf||'');
     const {filters,limit}=pilotFilters(params);
     filters.set('codigo','eq.'+params.get('categoria'));
     filters.set('select',filters.get('select')+',codigo,porte,abertura');
@@ -109,7 +134,7 @@ form.onsubmit=async event=>{
       if(page.length<size) break;
     }
     records=matches.slice(0,limit);
-    $('count').textContent=records.length ? records.length+' resultado(s)'+(matches.length>limit?' · limite atingido':'') : 'Nenhuma empresa encontrada com esses filtros.';
+    $('count').textContent=records.length ? records.length+' resultado(s)'+(matches.length>limit?' · limite atingido':'') : (city?'Nenhuma empresa encontrada em '+city.trim()+' com esses filtros.':'Nenhuma empresa encontrada com esses filtros.');
     $('summary').textContent='';
   } catch(error){
     $('summary').textContent=[401,403].includes(error.status)?'Entre novamente no painel com sua conta de administrador.':error.message;
