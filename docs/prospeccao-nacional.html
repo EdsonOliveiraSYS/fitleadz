@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prospecção · FitLeadz</title>
+<link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./prospecting.css">
+<script type="module" src="./prospeccao-online.js"></script>
+</head>
+<body>
+<header><a class="brand" href="./"><span>F</span> FitLeadz</a><a href="./admin.html">Painel de leads</a></header>
+<main class="admin prospect">
+<p class="eyebrow">Prospecção no Brasil</p><h1>Buscar empresas</h1>
+<section class="card" aria-label="Filtros de busca">
+<form id="search">
+<div class="filters">
+<label>Categoria<select name="categoria"><option value="9313100">Academias e estúdios fitness · 9313-1/00</option><option value="8591100">Escolas de esportes · 8591-1/00</option><option value="9312300">Clubes sociais e esportivos · 9312-3/00</option></select></label>
+<label>Região<select name="macroregiao"><option value="">Brasil inteiro</option><option>Norte</option><option>Nordeste</option><option>Centro-Oeste</option><option>Sudeste</option><option>Sul</option></select></label>
+<label>Estado<select name="uf"><option value="">Todos os estados</option></select></label>
+<label>Cidade<input name="cidade" placeholder="Ex. São Paulo"></label>
+</div>
+<details><summary>Mais filtros</summary>
+<div class="filters"><label>Nome da empresa<input name="nome"></label><label>Limite de resultados<input type="number" name="limite" value="100" min="1" max="1000"></label></div>
+<label class="check"><input type="checkbox" name="telefone" value="sim"> Com telefone</label>
+<label class="check"><input type="checkbox" name="email" value="sim"> Com e-mail</label>
+</details>
+<button id="submit" disabled>Buscar empresas</button>
+<p id="summary" role="status"></p>
+<noscript>Ative o JavaScript para buscar e exportar.</noscript>
+</form>
+</section>
+<section class="card results" aria-label="Resultados">
+<div class="toolbar"><h2>Resultados</h2><div class="actions"><button id="csv" class="secondary" disabled>CSV</button><button id="excel" class="secondary" disabled>Excel</button></div></div>
+<details><summary>Selecionar colunas</summary><div id="columns" class="filters column-picker"></div></details>
+<p id="count" aria-live="polite">Faça uma busca para ver os resultados.</p>
+<div class="table-scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+</section>
+<p class="attribution">Empresas ativas de pequeno porte · CNPJ de novembro de 2026. <a href="https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11">Fonte dos dados</a></p>
+</main></body></html>

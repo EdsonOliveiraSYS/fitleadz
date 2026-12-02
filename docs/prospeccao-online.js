@@ -1,0 +1,111 @@
+import {$, api, element} from './core.js';
+import {tableFile,downloadFile} from './export.js';
+import {regioes,pilotFilters} from './piloto-cnpj.js';
+
+const form=$('search');
+const fields=form.elements;
+const storageKey='fitleadz-admin:'+new URL('./admin.html',location.href).pathname;
+const columns=[
+  ['nome','Empresa'],['registro','CNPJ'],['regiao','UF'],['cidade','Cidade'],
+  ['telefone','Telefone'],['email','E-mail'],['razao','Razão social'],
+  ['endereco','Endereço'],['codigo','CNAE']
+];
+let records=[];
+const selected=new Set(columns.slice(0,6).map(([key])=>key));
+const activeColumns=()=>columns.filter(([key])=>selected.has(key));
+
+function regions() {
+  const ufs=regioes[fields.macroregiao.value] || Object.values(regioes).flat().sort();
+  fields.uf.replaceChildren(new Option('Todos os estados',''),...ufs.map(uf=>new Option(uf,uf)));
+}
+fields.macroregiao.onchange=regions;
+regions();
+
+for(const [key,title] of columns){
+  const label=element('label');
+  label.className='check';
+  const box=element('input');
+  box.type='checkbox';
+  box.checked=selected.has(key);
+  box.onchange=()=>{
+    if (!box.checked && selected.size===1){ box.checked=true; return; }
+    if(box.checked) selected.add(key); else selected.delete(key);
+    render();
+  };
+  label.append(box,document.createTextNode(title));
+  $('columns').append(label);
+}
+
+function render(){
+  const active=activeColumns();
+  const heading=element('tr');
+  heading.append(...active.map(([,title])=>element('th',title)));
+  $('head').replaceChildren(heading);
+  $('body').replaceChildren(...records.map(row=>{
+    const tr=element('tr');
+    tr.append(...active.map(([field])=>element('td',row[field] || '—')));
+    return tr;
+  }));
+  $('csv').disabled=$('excel').disabled=!records.length;
+}
+
+async function token(){
+  let session;
+  try {session=JSON.parse(sessionStorage.getItem(storageKey)||'null');} catch {}
+  if(!session?.access_token) throw new Error('Entre no painel do FitLeadz nesta mesma aba.');
+  if(session.expires_at < Date.now()/1000+30){
+    try{
+      session=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token}});
+      session.expires_at=Math.floor(Date.now()/1000)+session.expires_in;
+      sessionStorage.setItem(storageKey,JSON.stringify(session));
+    } catch(error){
+      if(error.status===400||error.status===401) throw new Error('Sua sessão expirou. Entre novamente no painel.');
+      throw error;
+    }
+  }
+  return session.access_token;
+}
+
+form.onsubmit=async event=>{
+  event.preventDefault();
+  if($('submit').disabled) return;
+  records=[];
+  render();
+  $('submit').disabled=true;
+  $('summary').textContent='Buscando empresas…';
+  $('count').textContent='';
+  try{
+    const params=new URLSearchParams(new FormData(form));
+    params.set('regiao',params.get('uf')||'');
+    const {filters,limit}=pilotFilters(params);
+    filters.set('codigo','eq.'+params.get('categoria'));
+    filters.set('select',filters.get('select')+',codigo');
+    const accessToken=await token();
+    const matches=[];
+    while(matches.length<=limit){
+      const size=Math.min(200,limit+1-matches.length);
+      filters.set('limit',size);
+      filters.set('offset',matches.length);
+      const page=await api('/rest/v1/prospeccao_categorias_cnpj?'+filters,{token:accessToken});
+      matches.push(...page);
+      if(page.length<size) break;
+    }
+    records=matches.slice(0,limit);
+    $('count').textContent=records.length ? records.length+' resultado(s)'+(matches.length>limit?' · limite atingido':'') : 'Nenhuma empresa encontrada com esses filtros.';
+    $('summary').textContent='';
+  } catch(error){
+    $('summary').textContent=[401,403].includes(error.status)?'Entre novamente no painel com sua conta de administrador.':error.message;
+  } finally {
+    $('submit').disabled=false;
+    render();
+  }
+};
+for(const [id,format] of [['csv','csv'],['excel','xlsx']]){
+  $(id).onclick=()=>{
+    const active=activeColumns();
+    const data=[active.map(([,title])=>title),...records.map(row=>active.map(([key])=>row[key]))];
+    downloadFile(tableFile(data,format),'fitleadz-prospeccao.'+format);
+  };
+}
+$('submit').disabled=false;
+render();
