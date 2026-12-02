@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prospecção · FitLeadz</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./prospecting.css"><link rel="icon" href="./icon-192.png"><script type="module" src="./prospeccao.js"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prospecção · FitLeadz</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./prospecting.css"><link rel="icon" href="./icon-192.png"><script type="module" src="./prospeccao.js?v=2"></script></head>
 <body><header><a class="brand" href="./"><span>F</span> FitLeadz</a><a href="./admin.html">Painel de leads</a></header>
 <main class="admin prospect"><div class="toolbar"><div><p class="eyebrow">Prospecção de empresas</p><h1>Buscar empresas</h1></div></div>
 <section class="card" aria-label="Filtros de busca">
@@ -16,7 +16,7 @@
 <label>Situação<select name="situacao"></select></label>
 <label>Limite da busca<input type="number" name="limite" min="1" max="1000" value="100" required></label>
 </div><div class="actions conditional"><label class="check" data-source="ov br"><input type="checkbox" name="telefone" value="sim"> Com telefone</label><label class="check" data-source="ov br"><input type="checkbox" name="email" value="sim"> Com e-mail</label><label class="check" data-source="ov"><input type="checkbox" name="site" value="sim"> Com site</label></div>
-<div class="actions"><button id="submit">Buscar empresas</button><a href="https://docs.overturemaps.org/guides/places/taxonomy-browser/" target="_blank" rel="noreferrer" id="taxonomy">Ver lista de categorias do Overture</a></div>
+<div class="actions"><button id="submit" disabled>Buscar empresas</button><a href="https://docs.overturemaps.org/guides/places/taxonomy-browser/" target="_blank" rel="noreferrer" id="taxonomy">Ver lista de categorias do Overture</a></div>
 <p role="status" id="summary"></p></form></section>
 <section class="card results" aria-label="Resultados"><div class="toolbar"><h2>Resultados</h2><div class="actions"><button id="csv" class="secondary" disabled>CSV</button><button id="excel" class="secondary" disabled>Excel</button></div></div>
 <details><summary>Selecionar colunas</summary><div id="columns" class="filters column-picker"></div></details>

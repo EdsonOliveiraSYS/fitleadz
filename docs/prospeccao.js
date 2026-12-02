@@ -28,9 +28,9 @@ const local = ['127.0.0.1','localhost'].includes(location.hostname) && location.
 const cloud = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(cloudProspectingUrl) ? cloudProspectingUrl : '';
 const pilot = !local && !cloud;
 const sessionKey = 'fitleadz-admin:' + new URL('./admin.html',location.href).pathname;
-$('setup').hidden = enabled;
-$('cloud-login').hidden = local || !cloud;
-$('submit').disabled = !enabled;
+$('setup').hidden = true;
+$('pilot-note').hidden = !pilot;
+$('cloud-login').hidden = local;
 
 async function cloudHeaders() {
   let session;
@@ -57,7 +57,7 @@ function settings() {
   truncated = false;
   loading = false;
   $('summary').textContent = '';
-  $('submit').disabled = !local;
+  $('submit').disabled = false;
   const source = parts.origem.value;
   filterOptions(parts.pais,Object.entries(countries).filter(([country]) => source === 'ov' || country.toLowerCase() === source));
   parts.pais.disabled = source !== 'ov';
@@ -132,6 +132,7 @@ if (pilot) {
 }
 form.onsubmit = async e => {
   e.preventDefault();
+  if (loading) return;
 
   rows = [];
   result = false;
