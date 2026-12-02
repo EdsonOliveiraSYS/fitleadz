@@ -18,6 +18,17 @@ function regions() {
   const ufs=regioes[fields.macroregiao.value] || Object.values(regioes).flat().sort();
   fields.uf.replaceChildren(new Option('Todos os estados',''),...ufs.map(uf=>new Option(uf,uf)));
 }
+$('sign-out').onclick=async event=>{
+  event.currentTarget.disabled=true;
+  try{
+    if(sessionStorage.getItem(storageKey)) {
+      await api('/auth/v1/logout?scope=local',{method:'POST',token:await token()});
+    }
+  } catch {} finally {
+    sessionStorage.removeItem(storageKey);
+    location.replace('./admin.html');
+  }
+};
 fields.macroregiao.onchange=regions;
 regions();
 

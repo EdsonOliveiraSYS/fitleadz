@@ -119,14 +119,21 @@ function signedOut() {
   $('rows').replaceChildren();
   $('dashboard').hidden = $('logout').hidden = true;
   $('login').hidden = false;
+  document.body.classList.add('sign-in');
   $('editor').close();
 }
 async function enter() {
   const admins = await adminApi('/rest/v1/admins?select=user_id&limit=1');
-  if (!admins.length) throw new Error('Esta conta não tem acesso administrativo.');
+  if (!admins.length) {
+    const members = await adminApi('/rest/v1/prospect_members?select=user_id&limit=1');
+    if (!members.length) throw new Error('Esta conta ainda não tem acesso ao FitLeadz.');
+    location.replace('./prospeccao-nacional.html');
+    return;
+  }
   await loadLeads();
   $('dashboard').hidden = $('logout').hidden = false;
   $('login').hidden = true;
+  document.body.classList.remove('sign-in');
 }
 
 $('login-form').onsubmit = event => {
@@ -233,7 +240,7 @@ $('manual').onclick = () => {
 };
 
 $('qr').onclick = () => {
-  const url = new URL('./?origem=qr',location.href).href;
+  const url = new URL('./captacao.html?origem=qr',location.href).href;
   const code = qrcode(0,'M');
   code.addData(url);
   code.make();
@@ -260,5 +267,31 @@ $('qr').onclick = () => {
   download.download = 'fitleadz-qr.png';
   openDialog('QR code de captação',target,canvas,element('br'),download);
 };
+const teamForm = $('team-form');
+async function loadMembers() {
+  const rows = await adminApi('/rest/v1/prospect_members?select=email&order=email.asc');
+  $('team-members').replaceChildren(...rows.map(row => element('li',row.email)));
+}
+teamForm.closest('details').addEventListener('toggle', () => {
+  if (teamForm.closest('details').open) loadMembers().catch(error => {
+    $('team-feedback').textContent = error.message;
+  });
+});
+teamForm.onsubmit = event => {
+  event.preventDefault();
+  pending(teamForm,$('team-feedback'),async () => {
+    const email = teamForm.elements.email.value.trim();
+    const outcome = await adminApi('/rest/v1/rpc/grant_prospect_member',{
+      method:'POST',body:{p_email:email}
+    });
+    if (outcome === 'not_found') throw new Error('Crie e confirme esse usuário no Supabase antes de adicionar o acesso.');
+    if (outcome === 'admin') throw new Error('Essa conta já tem acesso administrativo.');
+    if (outcome !== 'granted') throw new Error('O acesso não pôde ser adicionado.');
+    teamForm.reset();
+    await loadMembers();
+    $('team-feedback').textContent = 'Acesso à prospecção liberado.';
+  });
+};
+
 if (session) enter().catch(error => {signedOut(); $('admin-message').textContent = error.message;});
 

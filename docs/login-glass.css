@@ -1,0 +1,12 @@
+body.sign-in{min-height:100dvh;background:radial-gradient(ellipse at 18% 15%,#7247cb 0,transparent 46%),radial-gradient(ellipse at 88% 84%,#681b79 0,transparent 48%),#180f33;color:#fff}
+body.sign-in>header{background:transparent;border-bottom:1px solid #ffffff24}
+body.sign-in .brand span{background:#d9bbff;color:#28164f}
+body.sign-in .admin{min-height:calc(100dvh - 69px);display:grid;place-content:center;padding:24px}
+body.sign-in .login{color:#fff;width:min(100vw - 48px,420px);max-width:100%;padding:clamp(24px,6vw,36px);border:1px solid #ffffff48;border-radius:28px;background:linear-gradient(140deg,#ffffff36,#ffffff10);backdrop-filter:blur(20px);box-shadow:0 20px 70px #1008218a;margin:0}
+body.sign-in h1{font-size:clamp(2rem,7vw,2.7rem);margin-bottom:22px}
+body.sign-in .eyebrow{color:#e7d3ff}
+body.sign-in .login input{color:#fff;background:#160e348c;border-color:#ffffff55}
+body.sign-in .login button{width:100%;margin-top:8px;color:#251344;background:#ecdcff;border-color:#ecdcff}
+body.sign-in a{color:#f1e7ff}
+body.sign-in #admin-message{color:#fff;margin:10px 0;max-width:420px}
+.team-access{margin-bottom:16px}.team-access summary{cursor:pointer;font-weight:700}.team-access form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0}
