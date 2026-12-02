@@ -1,5 +1,5 @@
-const cacheName = 'fitleadz-shell-v2';
-const shell = ['./','index.html','captacao.html','admin.html','login-glass.css','privacidade.html','obrigado.html','style.css','config.js','core.js','app.js','admin.js','export.js','vendor/qrcode.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const cacheName = 'fitleadz-shell-v3';
+const shell = ['./','index.html','captacao.html','admin.html','login-glass.css','zentryxfit.svg','privacidade.html','obrigado.html','style.css','config.js','core.js','app.js','admin.js','export.js','vendor/qrcode.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)));
 });
