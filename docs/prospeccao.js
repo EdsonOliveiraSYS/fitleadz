@@ -1,0 +1,127 @@
+import {$, element, selectOptions} from './core.js';
+import {tableFile, downloadFile} from './export.js';
+
+const countries = {'AR':'Argentina','BO':'Bolívia','BR':'Brasil','CL':'Chile','CO':'Colômbia','EC':'Equador','GF':'Guiana Francesa','GY':'Guiana','PY':'Paraguai','PE':'Peru','SR':'Suriname','UY':'Uruguai','VE':'Venezuela'};
+const columns = [
+  ['nome','Nome'],['razao','Razão social'],['registro','CNPJ / RUT'],['pais','País'],['regiao','Região'],['cidade','Cidade'],
+  ['atividade','Atividade'],['setor','Setor'],['codigo','Código de atividade'],['porte','Porte'],['funcionarios','Funcionários'],
+  ['vendas','Código da faixa de vendas'],['ano','Ano de referência'],['situacao','Situação na fonte'],['telefone','Telefone'],
+  ['email','E-mail'],['site','Site'],['redes','Redes sociais'],['endereco','Endereço'],['fonte','Fonte'],['id','ID na fonte']
+];
+const fieldsBySource = {
+  ov:['nome','pais','regiao','cidade','atividade','setor','situacao','telefone','email','site','redes','endereco','fonte','id'],
+  br:['nome','razao','registro','pais','regiao','cidade','atividade','codigo','porte','situacao','telefone','email','endereco','fonte','id'],
+  cl:['nome','razao','registro','pais','regiao','cidade','atividade','setor','porte','funcionarios','vendas','ano','situacao','fonte','id']
+};
+const defaults = new Set(['nome','pais','regiao','cidade','atividade','porte','telefone','email','fonte']);
+const preferences = {};
+const form = $('search');
+const parts = form.elements;
+let rows = [];
+let result = false;
+let truncated = false;
+let loading = false;
+let controller;
+const local = ['127.0.0.1','localhost'].includes(location.hostname) && location.port === '8766';
+$('setup').hidden = local;
+$('submit').disabled = !local;
+
+function filterOptions(select,options) {
+  select.replaceChildren(new Option('Todos',''));
+  for (const [value,label] of options) select.add(new Option(label,value));
+}
+function settings() {
+  if (controller) controller.abort();
+  rows = [];
+  result = false;
+  truncated = false;
+  loading = false;
+  $('summary').textContent = '';
+  $('submit').disabled = !local;
+  const source = parts.origem.value;
+  filterOptions(parts.pais,Object.entries(countries).filter(([country]) => source === 'ov' || country.toLowerCase() === source));
+  parts.pais.disabled = source !== 'ov';
+  if (source !== 'ov') parts.pais.value = source.toUpperCase();
+  $('taxonomy').hidden = source !== 'ov';
+  filterOptions(parts.situacao, ({
+    ov:[['open','Em operação'],['temporarily_closed','Fechada temporariamente'],['permanently_closed','Fechada definitivamente']],
+    br:['Ativa','Nula','Suspensa','Inapta','Baixada'].map(s=>[s,s]),
+    cl:['Encerrada no ano-base','Sem encerramento no ano-base'].map(s=>[s,s])
+  })[source]);
+  filterOptions(parts.porte,(source === 'br' ? ['Micro','Pequena','Demais'] : ['Micro','Pequena','Média','Grande']).map(p=>[p,p]));
+  for (const label of form.querySelectorAll('[data-source]')) {
+    label.hidden = !label.dataset.source.split(' ').includes(source);
+    label.querySelector('input,select').disabled = label.hidden;
+  }
+  const picked = preferences[source] ||= new Set(fieldsBySource[source].filter(key => defaults.has(key)));
+  $('columns').replaceChildren(...columns.filter(([key])=>fieldsBySource[source].includes(key)).map(([key,label]) => {
+    const wrapper = element('label');
+    wrapper.className = 'check';
+    const box = element('input');
+    box.type='checkbox';
+    box.checked=picked.has(key);
+    box.onchange=() => {
+      if (!box.checked && picked.size === 1) { box.checked = true; return; }
+      if (box.checked) picked.add(key); else picked.delete(key);
+      render();
+    };
+    wrapper.append(box,document.createTextNode(label));
+    return wrapper;
+  }));
+  render();
+}
+function selection() { return columns.filter(([key]) => preferences[parts.origem.value].has(key)); }
+function display(row,key) { return key === 'pais' ? (countries[row[key]] ?? row[key]) : row[key]; }
+function render() {
+  const active = selection();
+  const headings = element('tr');
+  headings.append(...active.map(([,label]) => element('th',label)));
+  $('head').replaceChildren(headings);
+  $('body').replaceChildren(...rows.map(row => {
+    const tr = element('tr');
+    tr.append(...active.map(([key]) => element('td',display(row,key) ?? '—')));
+    return tr;
+  }));
+  $('count').textContent = result ? rows.length + ' resultado(s)' + (truncated ? ' · limite atingido' : '') : 'Faça uma busca para ver os resultados.';
+  $('csv').disabled = $('excel').disabled = !rows.length || loading;
+}
+parts.origem.onchange = settings;
+settings();
+form.onsubmit = async e => {
+  e.preventDefault();
+  if (!local) return;
+  rows = [];
+  result = false;
+  loading = true;
+  render();
+  $('submit').disabled = true;
+  $('summary').textContent = 'Consultando a fonte…';
+  const request = new AbortController();
+  controller = request;
+  const params = new URLSearchParams(new FormData(form));
+  try {
+    const response = await fetch('/api/prospeccao?' + params,{signal:request.signal,cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    if (controller !== request) return;
+    rows = data.rows;
+    truncated = data.truncated;
+    result = true;
+    $('summary').textContent = '';
+  } catch (error) {
+    if (controller === request && error.name !== 'AbortError') $('summary').textContent = error.message;
+  } finally {
+    if (controller === request) {
+      loading = false;
+      $('submit').disabled = false;
+      render();
+    }
+  }
+};
+for (const [id,format] of [['csv','csv'],['excel','xlsx']]) {
+  $(id).onclick = () => {
+    const active = selection();
+    const data = [active.map(([,label]) => label), ...rows.map(row => active.map(([key]) => display(row,key)))];
+    downloadFile(tableFile(data,format),'fitleadz-prospeccao.'+format);
+  };
+}

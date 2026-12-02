@@ -69,13 +69,19 @@ function csv(rows) {
 }
 export function exportFile(leads,format) {
   const rows = [columns.map(([label])=>label),...leads.map(record => columns.map(([,key]) => key === 'consentimento' ? (record[key] ? 'Sim' : 'Não') : record[key]))];
+  return tableFile(rows,format);
+}
+export function tableFile(rows,format) {
   return format === 'xlsx' ? excel(rows) : csv(rows);
 }
 export function exportLeads(leads,format) {
-  const url = URL.createObjectURL(exportFile(leads,format));
+  downloadFile(exportFile(leads,format),'fitleadz-leads.'+format);
+}
+export function downloadFile(file,name) {
+  const url = URL.createObjectURL(file);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'fitleadz-leads.'+format;
+  anchor.download = name;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
 }

@@ -1,0 +1,5 @@
+catalog.duckdb*
+__pycache__/
+*.csv
+*.zip
+.venv/

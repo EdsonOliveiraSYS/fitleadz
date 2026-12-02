@@ -41,3 +41,20 @@ A partir da pasta `fitleadz`, rode `python -m http.server 8000 --directory docs`
 - [Configurar GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - [RLS no Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Chaves do Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+
+## Prospecção com dados abertos
+
+A tela **Prospecção de empresas** fica em `/prospeccao.html`. O GitHub Pages publica a interface. As consultas do DuckDB são executadas por um servidor local, que pode ser usado sem contratar API ou hospedagem para os dados. As três fontes são consultadas individualmente.
+
+1. No Windows, execute `Iniciar-FitLeadz.cmd` na raiz do projeto. Na primeira execução ele instala o DuckDB em um ambiente Python isolado. Use Python 3.11 ou posterior. Abra `http://127.0.0.1:8766/prospeccao.html` quando o terminal indicar que o servidor está pronto. Mantenha o terminal aberto.
+2. O **Overture** consulta os arquivos públicos pela internet. Você pode buscar em todos os países cobertos ou selecionar um país. País, região e cidade vêm do endereço publicado pela fonte. Registros sem país no endereço ficam fora dessa consulta. Pesquisas amplas podem demorar. Os nomes das categorias seguem a taxonomia do Overture.
+3. Para ativar **Chile**, feche o servidor e rode na raiz: `prospecting\.venv\Scripts\python.exe prospecting\download.py cl --ano 2025`. Ele baixa o arquivo anual oficial, importa região, comuna, atividade, porte por faixa de vendas e funcionários. Situação e valores referem-se ao ano-base.
+4. Para ativar **Brasil**, feche o servidor e rode: `prospecting\.venv\Scripts\python.exe prospecting\download.py br --mes AAAA-MM`. Selecione uma competência disponível no repositório oficial. O carregamento completo baixa vários gigabytes e precisa de espaço adicional para indexação. Você também pode pôr os ZIPs oficiais de Empresas, Estabelecimentos, Municípios e CNAEs na mesma pasta e executar `python prospecting/catalog.py br PASTA` no ambiente com DuckDB instalado.
+5. Reabra o servidor, escolha uma fonte e use os filtros disponíveis. Em **Selecionar colunas**, escolha o que aparece na tela e no CSV ou XLSX. O limite é de 1.000 resultados por busca. O CNPJ e RUT são exportados como texto no Excel. Conserve a atribuição à fonte ao redistribuir dados do Overture.
+
+Em outros sistemas, instale `prospecting/requirements.txt` em um ambiente virtual Python e execute `python prospecting/server.py`. O servidor escuta somente no computador local. O banco `prospecting/catalog.duckdb` e os ZIPs de origem ficam fora do Git.
+
+- [Overture Places](https://docs.overturemaps.org/schema/reference/places/place/)
+- [Licença e atribuição do Overture](https://docs.overturemaps.org/attribution/)
+- [Dados abertos da Receita Federal](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/dados-abertos/cadastros)
+- [Nóminas de pessoas jurídicas do SII](https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html)

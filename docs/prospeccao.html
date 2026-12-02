@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prospecção · FitLeadz</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./prospecting.css"><link rel="icon" href="./icon-192.png"><script type="module" src="./prospeccao.js"></script></head>
+<body><header><a class="brand" href="./"><span>F</span> FitLeadz</a><a href="./admin.html">Painel de leads</a></header>
+<main class="admin prospect"><div class="toolbar"><div><p class="eyebrow">Prospecção de empresas</p><h1>Buscar empresas</h1></div></div>
+<section class="card" aria-label="Filtros de busca">
+<p id="setup" hidden>Execute o servidor do FitLeadz no seu computador para pesquisar e exportar. <a href="https://github.com/EdsonOliveiraSYS/fitleadz#prospecção-com-dados-abertos">Ver como configurar</a> · <a href="http://127.0.0.1:8766/prospeccao.html">Abrir FitLeadz local</a></p>
+<form id="search"><div class="filters">
+<label>Fonte<select name="origem"><option value="ov">Overture Maps · América do Sul</option><option value="br">Receita Federal · Brasil</option><option value="cl">SII · Chile</option></select></label>
+<label>País<select name="pais"></select></label><label>Estado ou região<input name="regiao" placeholder="Ex. SP"></label>
+<label>Cidade ou comuna<input name="cidade" placeholder="Ex. Santiago"></label><label>Nome<input name="nome"></label>
+<label>Segmento ou atividade<input name="atividade" placeholder="Ex. restaurant no Overture"></label>
+<label data-source="br">Código CNAE<input name="codigo" inputmode="numeric"></label>
+<label data-source="br cl">Registro fiscal<input name="registro"></label>
+<label data-source="br cl">Porte<select name="porte"></select></label>
+<label data-source="cl">Mínimo de funcionários<input name="min_func" type="number" min="0"></label>
+<label>Situação<select name="situacao"></select></label>
+<label>Limite da busca<input type="number" name="limite" min="1" max="1000" value="100" required></label>
+</div><div class="actions conditional"><label class="check" data-source="ov br"><input type="checkbox" name="telefone" value="sim"> Com telefone</label><label class="check" data-source="ov br"><input type="checkbox" name="email" value="sim"> Com e-mail</label><label class="check" data-source="ov"><input type="checkbox" name="site" value="sim"> Com site</label></div>
+<div class="actions"><button id="submit">Buscar empresas</button><a href="https://docs.overturemaps.org/guides/places/taxonomy-browser/" target="_blank" rel="noreferrer" id="taxonomy">Ver lista de categorias do Overture</a></div>
+<p role="status" id="summary"></p></form></section>
+<section class="card results" aria-label="Resultados"><div class="toolbar"><h2>Resultados</h2><div class="actions"><button id="csv" class="secondary" disabled>CSV</button><button id="excel" class="secondary" disabled>Excel</button></div></div>
+<details><summary>Selecionar colunas</summary><div id="columns" class="filters column-picker"></div></details>
+<p id="count" aria-live="polite">Faça uma busca para ver os resultados.</p><div class="table-scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+</section><p class="attribution">Fontes <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>, <a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/dados-abertos/cadastros">Receita Federal</a> e <a href="https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html">SII Chile</a>. As faixas de vendas do SII usam códigos de 1 a 13.</p></main></body></html>
