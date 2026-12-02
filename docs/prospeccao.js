@@ -1,6 +1,7 @@
 import {$, api, element, selectOptions} from './core.js';
 import {tableFile, downloadFile} from './export.js';
 import {cloudProspectingUrl} from './cloud-config.js';
+import {regioes, searchPilot} from './piloto-cnpj.js';
 
 const countries = {'AR':'Argentina','BO':'Bolívia','BR':'Brasil','CL':'Chile','CO':'Colômbia','EC':'Equador','GF':'Guiana Francesa','GY':'Guiana','PY':'Paraguai','PE':'Peru','SR':'Suriname','UY':'Uruguai','VE':'Venezuela'};
 const columns = [
@@ -25,7 +26,7 @@ let loading = false;
 let controller;
 const local = ['127.0.0.1','localhost'].includes(location.hostname) && location.port === '8766';
 const cloud = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(cloudProspectingUrl) ? cloudProspectingUrl : '';
-const enabled = local || Boolean(cloud);
+const pilot = !local && !cloud;
 const sessionKey = 'fitleadz-admin:' + new URL('./admin.html',location.href).pathname;
 $('setup').hidden = enabled;
 $('cloud-login').hidden = local || !cloud;
@@ -105,10 +106,33 @@ function render() {
   $('csv').disabled = $('excel').disabled = !rows.length || loading;
 }
 parts.origem.onchange = settings;
+if (pilot) {
+  parts.origem.value = 'br';
+  parts.origem.disabled = true;
+  filterOptions(parts.macroregiao,Object.keys(regioes).map(region=>[region,region]));
+  const allUfs = Object.values(regioes).flat().sort();
+  const regionChanged = () => {
+    const ufs = regioes[parts.macroregiao.value] || allUfs;
+    filterOptions(parts.uf,ufs.map(uf=>[uf,uf]));
+  };
+  parts.macroregiao.onchange = regionChanged;
+  regionChanged();
+  for (const [id,control] of [['macro-field',parts.macroregiao],['uf-field',parts.uf]]) {
+    $(id).hidden = false;
+    control.disabled = false;
+  }
+}
 settings();
+if (pilot) {
+  for (const key of ['origem','pais','regiao','atividade','codigo','registro','porte','situacao']) {
+    parts[key].closest('label').hidden = true;
+    parts[key].disabled = true;
+  }
+  parts.cidade.placeholder = 'Ex. São Paulo';
+}
 form.onsubmit = async e => {
   e.preventDefault();
-  if (!enabled) return;
+
   rows = [];
   result = false;
   loading = true;
@@ -120,10 +144,16 @@ form.onsubmit = async e => {
   const params = new URLSearchParams(new FormData(form));
   try {
     const headers = local ? {} : await cloudHeaders();
-    const response = await fetch((local ? '' : cloud) + '/api/prospeccao?' + params,{headers,signal:request.signal,cache:'no-store',redirect:'error'});
-    if (!local && !response.headers.get('content-type')?.includes('application/json')) throw new Error('O servidor de busca está iniciando. Tente novamente em instantes.');
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error);
+    let data;
+    if (pilot) {
+      params.set('regiao',params.get('uf') || '');
+      data = await searchPilot(params,headers.Authorization.slice(7),request.signal);
+    } else {
+      const response = await fetch((local ? '' : cloud) + '/api/prospeccao?' + params,{headers,signal:request.signal,cache:'no-store',redirect:'error'});
+      if (!local && !response.headers.get('content-type')?.includes('application/json')) throw new Error('O servidor de busca está iniciando. Tente novamente em instantes.');
+      data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+    }
     if (controller !== request) return;
     rows = data.rows;
     truncated = data.truncated;

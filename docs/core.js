@@ -79,10 +79,10 @@ export function leadData(form, origem) {
 
 export const configured = () => Boolean(config.supabaseUrl && config.publishableKey);
 
-export async function api(path, {method = 'GET', body, token, headers = {}} = {}) {
+export async function api(path, {method = 'GET', body, token, signal, headers = {}} = {}) {
   if (!configured()) throw new Error('O Supabase ainda precisa ser configurado.');
   const response = await fetch(config.supabaseUrl.replace(/\/$/,'') + path, {
-    method, cache:'no-store',
+    method, signal, cache:'no-store',
     headers: {apikey:config.publishableKey, ...(token ? {Authorization:'Bearer '+token} : {}), ...(body ? {'Content-Type':'application/json'} : {}), ...headers},
     body: body ? JSON.stringify(body) : undefined
   });

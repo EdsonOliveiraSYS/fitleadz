@@ -4,9 +4,9 @@
 <main class="admin prospect"><div class="toolbar"><div><p class="eyebrow">Prospecção de empresas</p><h1>Buscar empresas</h1></div></div>
 <section class="card" aria-label="Filtros de busca">
 <p id="setup" hidden>Execute o servidor do FitLeadz no seu computador para pesquisar e exportar. <a href="https://github.com/EdsonOliveiraSYS/fitleadz#prospecção-com-dados-abertos">Ver como configurar</a> · <a href="http://127.0.0.1:8766/prospeccao.html">Abrir FitLeadz local</a></p>
-<p id="cloud-login" hidden>Para pesquisar pelo site publicado, <a href="./admin.html">entre no painel</a> nesta aba.</p><form id="search"><div class="filters">
+<p id="pilot-note" hidden>Base nacional · academias ativas de pequeno porte (CNAE 9313100) · novembro de 2026. <a href="http://127.0.0.1:8766/prospeccao.html">Abrir busca local completa</a></p><p id="cloud-login" hidden>Para pesquisar pelo site publicado, <a href="./admin.html">entre no painel</a> nesta aba.</p><form id="search"><div class="filters">
 <label>Fonte<select name="origem"><option value="ov">Overture Maps · América do Sul</option><option value="br">Receita Federal · Brasil</option><option value="cl">SII · Chile</option></select></label>
-<label>País<select name="pais"></select></label><label>Estado ou região<input name="regiao" placeholder="Ex. SP"></label>
+<label id="macro-field" hidden>Região<select name="macroregiao" disabled></select></label><label id="uf-field" hidden>Estado<select name="uf" disabled></select></label><label>País<select name="pais"></select></label><label>Estado ou região<input name="regiao" placeholder="Ex. SP"></label>
 <label>Cidade ou comuna<input name="cidade" placeholder="Ex. Santiago"></label><label>Nome<input name="nome"></label>
 <label>Segmento ou atividade<input name="atividade" placeholder="Ex. restaurant no Overture"></label>
 <label data-source="br">Código CNAE<input name="codigo" inputmode="numeric"></label>
