@@ -281,15 +281,29 @@ teamForm.onsubmit = event => {
   event.preventDefault();
   pending(teamForm,$('team-feedback'),async () => {
     const email = teamForm.elements.email.value.trim();
-    const outcome = await adminApi('/rest/v1/rpc/grant_prospect_member',{
-      method:'POST',body:{p_email:email}
-    });
-    if (outcome === 'not_found') throw new Error('Crie e confirme esse usuário no Supabase antes de adicionar o acesso.');
-    if (outcome === 'admin') throw new Error('Essa conta já tem acesso administrativo.');
-    if (outcome !== 'granted') throw new Error('O acesso não pôde ser adicionado.');
+    const password = teamForm.elements.password.value;
+    let response;
+    try {
+      response = await adminApi('/functions/v1/adicionar-usuario',{method:'POST',body:{email,password}});
+    } finally {
+      teamForm.elements.password.value = '';
+    }
+    const errors = {
+      invalid_email:'Informe um e-mail válido.',
+      needs_password:'Para cadastrar uma conta nova, use uma senha forte de 12 a 72 caracteres.',
+      existing_unconfirmed:'Este e-mail já tem uma conta pendente. Confirme a conta existente no Supabase.',
+      admin:'Esta conta já tem acesso administrativo.',
+      created_pending:'A conta foi criada. Clique em Adicionar usuário novamente para liberar o acesso.',
+      grant_failed:'Não foi possível liberar o acesso. Tente novamente.',
+      create_failed:'Não foi possível criar a conta. Confira o e-mail e a senha.',
+    };
+    const outcome = response.outcome;
+    if (!['granted','created'].includes(outcome)) throw new Error(errors[outcome] || 'Não foi possível adicionar o usuário.');
     teamForm.reset();
-    await loadMembers();
-    $('team-feedback').textContent = 'Acesso à prospecção liberado.';
+    $('team-feedback').textContent = outcome === 'created'
+      ? 'Usuário criado com acesso à prospecção. Informe os dados de acesso à pessoa por um canal seguro.'
+      : 'Acesso à prospecção liberado.';
+    await loadMembers().catch(() => {});
   });
 };
 
