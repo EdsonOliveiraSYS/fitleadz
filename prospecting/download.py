@@ -1,12 +1,14 @@
 import argparse
+from base64 import b64encode
 import re
 import shutil
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from catalog import import_source
 
-RECEITA = 'https://arquivos.receitafederal.gov.br/public.php/dav/files/YggdBLfdninEJX9'
+RECEITA = 'https://arquivos.receitafederal.gov.br/public.php/webdav'
+PUBLIC_SHARE = 'YggdBLfdninEJX9'
 SII = 'https://www.sii.cl/estadisticas/nominas'
 
 def retrieve(url, path):
@@ -20,7 +22,10 @@ def retrieve(url, path):
             pass
     print('Baixando', path.name, flush=True)
     partial = path.with_suffix('.download')
-    with urlopen(url, timeout=90) as response, partial.open('wb') as output:
+    headers = {}
+    if url.startswith(RECEITA + '/'):
+        headers['Authorization'] = 'Basic ' + b64encode((PUBLIC_SHARE + ':').encode()).decode()
+    with urlopen(Request(url, headers=headers), timeout=90) as response, partial.open('wb') as output:
         shutil.copyfileobj(response,output,1024*1024)
     with ZipFile(partial) as archive:
         if not archive.namelist():
