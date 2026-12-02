@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prospecção · FitLeadz</title>
 <link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./prospecting.css">
-<script type="module" src="./prospeccao-online.js?v=7"></script>
+<script type="module" src="./prospeccao-online.js?v=8"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><img class="brand-logo" src="./zentryxfit.svg" alt="ZentryxFit" width="40" height="40"> FitLeadz</a><div class="actions"><a href="./admin.html">Painel de leads</a><button type="button" class="secondary" id="sign-out">Sair</button></div></header>
@@ -17,7 +17,7 @@
 <label>Região<select name="macroregiao"><option value="">Brasil inteiro</option><option>Norte</option><option>Nordeste</option><option>Centro-Oeste</option><option>Sudeste</option><option>Sul</option></select></label>
 <label>Estado<select name="uf"><option value="">Todos os estados</option></select></label>
 <label>Cidade<input name="cidade" list="municipios-sugeridos" autocomplete="off" placeholder="Digite o nome da cidade"><datalist id="municipios-sugeridos"></datalist></label>
-<label>Porte<select name="porte"><option value="">Micro e pequeno porte</option><option value="Micro">Microempresa</option><option value="Pequena">Empresa de pequeno porte</option></select></label>
+<label>Porte<select name="porte"><option value="">Todos os portes</option><option value="Micro">Microempresa</option><option value="Pequena">Empresa de pequeno porte</option><option value="Demais">Demais</option><option value="Não informado">Porte não informado</option></select></label>
 </div>
 <label class="check"><input type="checkbox" name="interior" value="sim"> Só interior (excluir capitais)</label>
 <details><summary>Mais filtros</summary>
@@ -36,5 +36,5 @@
 <p id="count" aria-live="polite">Faça uma busca para ver os resultados.</p>
 <div class="table-scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
 </section>
-<p class="attribution">Empresas ativas · CNPJ de novembro de 2026. Todas as datas de abertura estão incluídas por padrão. <a href="https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11">Fonte dos dados</a></p>
+<p class="attribution">Empresas ativas · CNPJ de novembro de 2026. A categoria Academias e estúdios fitness cobre todos os portes. Escolas e clubes incluem empresas de pequeno porte. <a href="https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11">Fonte dos dados</a></p>
 </main></body></html>

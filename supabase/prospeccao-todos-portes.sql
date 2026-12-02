@@ -1,0 +1,1 @@
+alter table public.prospeccao_categorias_cnpj drop constraint prospeccao_categorias_cnpj_porte_check, add constraint prospeccao_categorias_cnpj_porte_check check (porte in ('Micro','Pequena','Demais','Não informado'));

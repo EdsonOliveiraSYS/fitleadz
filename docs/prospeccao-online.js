@@ -48,6 +48,17 @@ $('sign-out').onclick=async event=>{
     location.replace('./admin.html');
   }
 };
+function availableSizes(){
+  const fitness=fields.categoria.value==='9313100';
+  for(const option of fields.porte.options){
+    option.disabled=!fitness && !['','Pequena'].includes(option.value);
+    option.hidden=option.disabled;
+  }
+  if(fields.porte.selectedOptions[0]?.disabled) fields.porte.value='';
+  fields.porte.options[0].textContent=fitness?'Todos os portes':'Todos os portes disponíveis';
+}
+fields.categoria.onchange=availableSizes;
+availableSizes();
 fields.macroregiao.onchange=regions;
 regions();
 
