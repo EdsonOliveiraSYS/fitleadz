@@ -1,3 +1,43 @@
-# FitLeadz
+# FitLeadz · Etapa 1
 
-PWA para captação de leads de academias.
+PWA de captação e qualificação de leads de academias. Usa HTML, CSS, JavaScript puro e Supabase. O repositório publica somente a pasta **docs** no GitHub Pages. A pasta também é usada para o teste local.
+
+## Supabase
+
+1. Crie um projeto no Supabase. No **SQL Editor**, execute `supabase/schema.sql` uma vez. No projeto de teste FitLeadz, o esquema já foi aplicado.
+2. Em **Authentication → Users → Add user → Create new user**, informe o e-mail do administrador e defina uma senha forte exclusiva. Confirme o endereço se o painel oferecer essa opção e copie o UUID da conta. O login da aplicação usa e-mail e senha.
+3. No **SQL Editor**, execute a instrução abaixo substituindo o UUID. A tabela de administradores vincula a permissão ao ID do Supabase Auth.
+
+   ```sql
+   insert into public.admins (user_id)
+   values ('00000000-0000-0000-0000-000000000000')
+   on conflict do nothing;
+   ```
+
+4. Em **Authentication**, mantenha o provedor de e-mail habilitado e desabilite novos cadastros públicos. Se o projeto usar uma lista de tabelas expostas pela Data API, exponha `public.leads` e `public.admins`. O SQL habilita RLS e concede os privilégios para cada papel.
+5. Em `docs/config.js`, informe a URL do projeto, uma chave **publishable**, o nome do controlador e o e-mail de privacidade. Mantenha chaves secretas, senhas e planilhas de leads fora do repositório.
+6. Confira se a caixa de privacidade recebe mensagens. A página pública permite solicitar a exclusão por e-mail. Depois de confirmar a identidade da pessoa pelos canais da empresa, abra o lead no painel e use **Excluir dados**. Considere também as cópias de arquivos já exportados.
+
+## GitHub Pages
+
+1. Crie ou selecione o repositório. Para publicar a partir da entrega local, copie a pasta `docs` para a raiz do repositório, incluindo o arquivo `.nojekyll`. Envie também `README.md` e `supabase/schema.sql` para a raiz e a pasta correspondente, respectivamente.
+2. Vá a **Settings → Pages**. Selecione **Deploy from a branch**. Escolha **main**, pasta **/docs**, e clique em **Save**.
+3. Aguarde a URL no painel de Pages. Para este repositório, a URL esperada é `https://edsonoliveirasys.github.io/fitleadz/`. Abra a área administrativa em `admin.html` no mesmo endereço.
+4. No painel, use **QR code → Baixar QR code em PNG** somente depois de abrir a versão publicada. O código registra origem QR e aponta para a URL onde foi gerado.
+5. Em navegadores compatíveis, use a opção de instalar aplicativo. O PWA guarda os arquivos da interface para uso offline. O envio e o painel precisam de conexão com o Supabase.
+
+## Teste local e critérios
+
+A partir da pasta `fitleadz`, rode `python -m http.server 8000 --directory docs` e abra `http://localhost:8000/`. Use somente dados fictícios no ambiente de teste.
+
+- Envie cadastros pela landing e pelo QR. Ambos exigem consentimento, e o Supabase registra a hora. A captação pública aceita apenas as duas origens públicas.
+- A classificação considera **até 150** pequeno, **151 a 500** médio e **mais de 500 ou mais de uma unidade** grande. Até 30 dias é quente, de 31 a 90 dias é morno e só pesquisando é frio.
+- No painel, teste busca, filtros, ordenação, atualização do status, observações e próximo contato. CSV e XLSX incluem todos os resultados dos filtros, inclusive os que estão em outras páginas.
+- Prospecção manual exige confirmação e data do consentimento. O critério de exclusão comercial segue em aberto. Use o status **Descartado** quando identificar um contato fora do perfil.
+- Importação de CSV/Excel pertence à Etapa 2. Quem importar uma lista deverá confirmar que possui base legal para tratar e contatar as pessoas da lista.
+
+## Documentação
+
+- [Configurar GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+- [RLS no Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Chaves do Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
