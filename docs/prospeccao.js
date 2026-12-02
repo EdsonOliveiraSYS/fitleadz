@@ -1,5 +1,6 @@
-import {$, element, selectOptions} from './core.js';
+import {$, api, element, selectOptions} from './core.js';
 import {tableFile, downloadFile} from './export.js';
+import {cloudProspectingUrl} from './cloud-config.js';
 
 const countries = {'AR':'Argentina','BO':'Bolívia','BR':'Brasil','CL':'Chile','CO':'Colômbia','EC':'Equador','GF':'Guiana Francesa','GY':'Guiana','PY':'Paraguai','PE':'Peru','SR':'Suriname','UY':'Uruguai','VE':'Venezuela'};
 const columns = [
@@ -23,8 +24,26 @@ let truncated = false;
 let loading = false;
 let controller;
 const local = ['127.0.0.1','localhost'].includes(location.hostname) && location.port === '8766';
-$('setup').hidden = local;
-$('submit').disabled = !local;
+const cloud = /^https:\/\/[a-z0-9-]+\.hf\.space$/.test(cloudProspectingUrl) ? cloudProspectingUrl : '';
+const enabled = local || Boolean(cloud);
+const sessionKey = 'fitleadz-admin:' + new URL('./admin.html',location.href).pathname;
+$('setup').hidden = enabled;
+$('cloud-login').hidden = local || !cloud;
+$('submit').disabled = !enabled;
+
+async function cloudHeaders() {
+  let session;
+  try { session = JSON.parse(sessionStorage.getItem(sessionKey) || 'null'); } catch {}
+  if (!session?.access_token) throw new Error('Entre no painel do FitLeadz para buscar empresas.');
+  if (session.expires_at < Date.now()/1000 + 30) {
+    session = await api('/auth/v1/token?grant_type=refresh_token',{
+      method:'POST',body:{refresh_token:session.refresh_token}
+    });
+    session.expires_at = Math.floor(Date.now()/1000) + session.expires_in;
+    sessionStorage.setItem(sessionKey,JSON.stringify(session));
+  }
+  return {Authorization:'Bearer '+session.access_token};
+}
 
 function filterOptions(select,options) {
   select.replaceChildren(new Option('Todos',''));
@@ -89,7 +108,7 @@ parts.origem.onchange = settings;
 settings();
 form.onsubmit = async e => {
   e.preventDefault();
-  if (!local) return;
+  if (!enabled) return;
   rows = [];
   result = false;
   loading = true;
@@ -100,7 +119,9 @@ form.onsubmit = async e => {
   controller = request;
   const params = new URLSearchParams(new FormData(form));
   try {
-    const response = await fetch('/api/prospeccao?' + params,{signal:request.signal,cache:'no-store'});
+    const headers = local ? {} : await cloudHeaders();
+    const response = await fetch((local ? '' : cloud) + '/api/prospeccao?' + params,{headers,signal:request.signal,cache:'no-store',redirect:'error'});
+    if (!local && !response.headers.get('content-type')?.includes('application/json')) throw new Error('O servidor de busca está iniciando. Tente novamente em instantes.');
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     if (controller !== request) return;

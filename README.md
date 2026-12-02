@@ -66,3 +66,22 @@ Para obter os 22 arquivos do espelho, rode `python prospecting/baixar_cnpj_parqu
 O FitLeadz também pode consultar diretamente a competência 2026-11 do espelho CNPJ Aberto. Aponte a variável `FITLEADZ_CNPJ_PARQUET` para uma pasta com `manifest.json`, as dez partes de `empresas`, as dez partes de `estabelecimentos`, `municipios` e `cnaes`, preservando os caminhos do espelho. Por padrão o servidor procura em `dados/cnpj-2026-11`. O manifesto precisa informar a competência em `month` e os caminhos e tamanhos em `files`. A pesquisa usa os arquivos diretamente, sem expandi-los. A origem aparece nos resultados. Sócios e Simples Nacional não participam dos filtros dessa tela.
 
 - [CNPJ Aberto, competência 2026-11](https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11)
+
+## Publicar a prospecção no Hugging Face gratuito
+
+1. Crie uma conta em https://huggingface.co/join e confirme o e-mail. Em **Settings → Access Tokens**, crie uma credencial de escrita para publicação. Autentique o CLI somente no seu terminal. A credencial não deve ir no GitHub, no site ou no chat.
+2. Em um ambiente Python com as dependências de `cloud/requirements.txt`, autentique e publique a partir da raiz do repositório:
+
+   ```powershell
+   python -m pip install -r cloud/requirements.txt
+   hf auth login
+   python cloud/publicar.py SEU_USUARIO
+   ```
+
+   O script confere a conta autenticada, cria ou atualiza o Space Docker **fitleadz** e confere o plano **CPU Basic**. O Space expõe o código e o estado das fontes. A consulta exige autenticação de administrador autorizada pelo Supabase.
+3. Acompanhe os logs do Space. Abra `https://SEU_USUARIO-fitleadz.hf.space/health` e verifique se Overture, Chile e Brasil aparecem como `ready`. Na primeira ativação, o servidor prepara automaticamente os arquivos abertos do Chile e do Brasil. O armazenamento do plano gratuito pode ser recriado; nesse caso, o carregamento é repetido.
+4. Defina a URL HTTPS **real** do Space em `docs/cloud-config.js` e faça commit no GitHub. A origem autorizada no servidor é `https://edsonoliveirasys.github.io`. Teste no site publicado com uma conta marcada como administradora no Supabase. No painel use **Prospectar empresas** na mesma aba. O navegador gera CSV e XLSX com as colunas selecionadas.
+5. Se o Space estiver em repouso, o primeiro acesso pode demorar. A versão local usa o endereço de loopback e os dados disponíveis neste PC.
+
+- [Criar conta Hugging Face](https://huggingface.co/join)
+- [Docker Spaces](https://huggingface.co/docs/hub/spaces-sdks-docker)
