@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if not defined FITLEADZ_CNPJ_PARQUET if exist "..\..\work\cnpj-2026-11\manifest.json" set "FITLEADZ_CNPJ_PARQUET=%~dp0..\..\work\cnpj-2026-11"
 where python >nul 2>&1
 if errorlevel 1 (
   echo Instale Python 3.11 ou superior e adicione-o ao PATH.

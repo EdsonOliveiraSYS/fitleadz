@@ -58,3 +58,11 @@ Em outros sistemas, instale `prospecting/requirements.txt` em um ambiente virtua
 - [Licença e atribuição do Overture](https://docs.overturemaps.org/attribution/)
 - [Dados abertos da Receita Federal](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/dados-abertos/cadastros)
 - [Nóminas de pessoas jurídicas do SII](https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html)
+
+### CNPJ em Parquet
+
+Para obter os 22 arquivos do espelho, rode `python prospecting/baixar_cnpj_parquet.py` na raiz do projeto. O comando baixa aproximadamente 4,4 GB e pode retomar uma transferência interrompida.
+
+O FitLeadz também pode consultar diretamente a competência 2026-11 do espelho CNPJ Aberto. Aponte a variável `FITLEADZ_CNPJ_PARQUET` para uma pasta com `manifest.json`, as dez partes de `empresas`, as dez partes de `estabelecimentos`, `municipios` e `cnaes`, preservando os caminhos do espelho. Por padrão o servidor procura em `dados/cnpj-2026-11`. O manifesto precisa informar a competência em `month` e os caminhos e tamanhos em `files`. A pesquisa usa os arquivos diretamente, sem expandi-los. A origem aparece nos resultados. Sócios e Simples Nacional não participam dos filtros dessa tela.
+
+- [CNPJ Aberto, competência 2026-11](https://huggingface.co/datasets/cnpjaberto/cnpj-dados-receita-brasil-2026-11)

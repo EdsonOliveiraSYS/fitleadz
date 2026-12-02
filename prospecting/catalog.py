@@ -7,6 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import duckdb
+import cnpj_parquet
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / 'catalog.duckdb'
@@ -128,7 +129,11 @@ def lookup(source, filters):
     if minimum := filters.get('min_func','').strip():
         conditions.append('funcionarios >= ?')
         values.append(int(minimum))
-    if source == 'ov':
+    snapshot = cnpj_parquet.snapshot() if source == 'br' else None
+    if snapshot:
+        inner, values = cnpj_parquet.search_sql(filters, values)
+        connection = duckdb.connect()
+    elif source == 'ov':
         codes = ','.join(f"'{c}'" for c in COUNTRIES)
         # Country is constrained by an explicit source address, so the continental bounding box never leaks other countries.
         terms = f"bbox.xmin between -110 and -20 and bbox.ymin between -57 and 14 and addresses[1].country in ({codes})"
@@ -148,7 +153,9 @@ def lookup(source, filters):
         inner = f"select * from {TABLES[source]}"
         connection = duckdb.connect(str(DB),read_only=True)
     with connection:
-        if source == 'ov':
+        if snapshot:
+            cnpj_parquet.configure(connection,snapshot)
+        elif source == 'ov':
             connection.execute("set s3_region='us-west-2'")
             connection.execute("set http_timeout=25")
             connection.execute('load httpfs')
