@@ -1,5 +1,5 @@
 import {$, api, element} from './core.js';
-import {tableFile,downloadFile} from './export.js?v=10';
+import {tableFile,downloadFile} from './export.js?v=11';
 import {regioes,pilotFilters} from './piloto-cnpj.js';
 import {municipios} from './municipios-br.js';
 
@@ -161,7 +161,7 @@ form.onsubmit=async event=>{
   }
 };
 function downloadBatch(data,format){
-  downloadFile(tableFile(data,format),'fitleadz-prospeccao.'+format);
+  downloadFile(tableFile(data,format,{trackCalls:true}),'fitleadz-prospeccao.'+format);
 }
 
 async function exportNew(format){

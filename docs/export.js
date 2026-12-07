@@ -67,9 +67,13 @@ const excelStyles = namespace => `<styleSheet xmlns="${namespace}">
     <xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
   </cellXfs>
   <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+  <dxfs count="1"><dxf><font><b/><color rgb="FF166534"/></font><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/><bgColor rgb="FFDCFCE7"/></patternFill></fill></dxf></dxfs>
 </styleSheet>`;
 
-function excel(rows) {
+function excel(rows, trackCalls) {
+  if (trackCalls && rows.length) {
+    rows = [['Já liguei?',...rows[0]],...rows.slice(1).map(row=>['Não',...row])];
+  }
   const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const packageNs = 'http://schemas.openxmlformats.org/package/2006/';
@@ -95,13 +99,15 @@ function excel(rows) {
     return `<row r="${n}"${index === 0 ? ' ht="26" customHeight="1"' : ''}>${cells}</row>`;
   }).join('');
   const view = '<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>';
+  const callRange = trackCalls && rows.length > 1 ? 'A2:A'+rows.length : '';
+  const callRules = callRange ? `<conditionalFormatting sqref="${callRange}"><cfRule type="cellIs" operator="equal" dxfId="0" priority="1"><formula>"Sim"</formula></cfRule></conditionalFormatting><dataValidations count="1"><dataValidation type="list" allowBlank="0" showErrorMessage="1" errorStyle="stop" errorTitle="Opção inválida" error="Escolha Sim ou Não." sqref="${callRange}"><formula1>"Não,Sim"</formula1></dataValidation></dataValidations>` : '';
   return zip({
     '[Content_Types].xml':'<Types xmlns="'+packageNs+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels':'<Relationships xmlns="'+packageNs+'relationships"><Relationship Id="rId1" Type="'+office+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
     'xl/workbook.xml':'<workbook xmlns="'+spreadsheet+'" xmlns:r="'+office+'"><bookViews><workbookView/></bookViews><sheets><sheet name="Leads" sheetId="1" r:id="rId1"/></sheets></workbook>',
     'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+packageNs+'relationships"><Relationship Id="rId1" Type="'+office+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+office+'/styles" Target="styles.xml"/></Relationships>',
     'xl/styles.xml':excelStyles(spreadsheet),
-    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${spreadsheet}">${range ? '<dimension ref="'+range+'"/>' : ''}${view}<sheetFormatPr defaultRowHeight="19"/>${cols ? '<cols>'+cols+'</cols>' : ''}<sheetData>${sheet}</sheetData>${range ? '<autoFilter ref="'+range+'"/>' : ''}</worksheet>`
+    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${spreadsheet}">${range ? '<dimension ref="'+range+'"/>' : ''}${view}<sheetFormatPr defaultRowHeight="19"/>${cols ? '<cols>'+cols+'</cols>' : ''}<sheetData>${sheet}</sheetData>${range ? '<autoFilter ref="'+range+'"/>' : ''}${callRules}</worksheet>`
   });
 }
 function csv(rows) {
@@ -116,8 +122,8 @@ export function exportFile(leads,format) {
   const rows = [columns.map(([label])=>label),...leads.map(record => columns.map(([,key]) => key === 'consentimento' ? (record[key] ? 'Sim' : 'Não') : record[key]))];
   return tableFile(rows,format);
 }
-export function tableFile(rows,format) {
-  return format === 'xlsx' ? excel(rows) : csv(rows);
+export function tableFile(rows,format,{trackCalls = false} = {}) {
+  return format === 'xlsx' ? excel(rows,trackCalls) : csv(rows);
 }
 export function exportLeads(leads,format) {
   downloadFile(exportFile(leads,format),'fitleadz-leads.'+format);
