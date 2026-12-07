@@ -1,5 +1,5 @@
 import {$, api, element, selectOptions} from './core.js';
-import {tableFile, downloadFile} from './export.js';
+import {tableFile, downloadFile} from './export.js?v=12';
 import {cloudProspectingUrl} from './cloud-config.js';
 import {regioes, searchPilot} from './piloto-cnpj.js';
 

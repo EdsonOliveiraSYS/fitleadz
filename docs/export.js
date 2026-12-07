@@ -50,6 +50,7 @@ function columnName(index) {
   return title;
 }
 const excelStyles = namespace => `<styleSheet xmlns="${namespace}">
+  <numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>
   <fonts count="2">
     <font><sz val="11"/><color rgb="FF241D32"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
@@ -61,18 +62,25 @@ const excelStyles = namespace => `<styleSheet xmlns="${namespace}">
   </fills>
   <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="3">
+  <cellXfs count="5">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
     <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
     <xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="164" fontId="0" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/>
   </cellXfs>
   <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
   <dxfs count="1"><dxf><font><b/><color rgb="FF166534"/></font><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/><bgColor rgb="FFDCFCE7"/></patternFill></fill></dxf></dxfs>
 </styleSheet>`;
 
 function excel(rows, trackCalls) {
-  if (trackCalls && rows.length) {
-    rows = [['Já liguei?',...rows[0]],...rows.slice(1).map(row=>['Não',...row])];
+  if (rows.length) {
+    const [headings,...data] = rows;
+    const headers = trackCalls ? ['Já liguei?',...headings] : headings;
+    rows = [
+      [...headers,'Observações da ligação','Ligar novamente em'],
+      ...data.map(row => [...(trackCalls ? ['Não'] : []),...row,'',null])
+    ];
   }
   const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -85,6 +93,7 @@ function excel(rows, trackCalls) {
       widths[col] = Math.max(widths[col] ?? 9,needed);
     });
   }
+  if (widths.length) widths[widths.length-2] = 42;
   const cols = widths.map((width,i) => `<col min="${i+1}" max="${i+1}" width="${width}" customWidth="1"/>`).join('');
   const range = widths.length && rows.length ? 'A1:'+columnName(widths.length-1)+rows.length : '';
   const sheet = rows.map((row,index) => {
@@ -92,6 +101,9 @@ function excel(rows, trackCalls) {
     const style = index === 0 ? 1 : index % 2 === 0 ? 2 : 0;
     const cells = row.map((value,col) => {
       const ref = columnName(col)+n;
+      if (index > 0 && col === headings.length-1) {
+        return `<c r="${ref}" s="${style === 2 ? 4 : 3}"/>`;
+      }
       const prefix = `<c r="${ref}" s="${style}"`;
       return typeof value === 'number' ? prefix+`><v>${value}</v></c>` :
         prefix+` t="inlineStr"><is><t xml:space="preserve">${xml(value)}</t></is></c>`;

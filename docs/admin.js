@@ -1,5 +1,5 @@
 import {$, api, element, selectOptions, statuses, origins, leadFields, leadData, submitLead, pending, registerPwa} from './core.js';
-import {exportLeads} from './export.js?v=6';
+import {exportLeads} from './export.js?v=12';
 import qrcode from './vendor/qrcode.js';
 
 registerPwa();

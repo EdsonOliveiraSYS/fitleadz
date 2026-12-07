@@ -1,5 +1,5 @@
 import {$, api, element} from './core.js';
-import {tableFile,downloadFile} from './export.js?v=11';
+import {tableFile,downloadFile} from './export.js?v=12';
 import {regioes,pilotFilters} from './piloto-cnpj.js';
 import {municipios} from './municipios-br.js';
 
@@ -12,8 +12,6 @@ const columns=[
   ['endereco','Endereço'],['codigo','CNAE']
 ];
 let records=[];
-let exporting=false;
-let pendingBatchId;
 let lastBatch;
 const selected=new Set(columns.slice(0,8).map(([key])=>key));
 const activeColumns=()=>columns.filter(([key])=>selected.has(key));
@@ -90,7 +88,7 @@ function render(){
     tr.append(...active.map(([field])=>element('td',row[field] || '—')));
     return tr;
   }));
-  $('csv').disabled=$('excel').disabled=exporting||!records.length;
+  $('csv').disabled=$('excel').disabled=!records.length;
   $('last-export').hidden=!lastBatch;
 }
 
@@ -115,7 +113,6 @@ form.onsubmit=async event=>{
   event.preventDefault();
   if($('submit').disabled) return;
   records=[];
-  pendingBatchId=undefined;
   $('export-feedback').textContent='';
   render();
   $('submit').disabled=true;
@@ -146,7 +143,7 @@ form.onsubmit=async event=>{
       const size=Math.min(500,limit+1-matches.length);
       filters.set('limit',size);
       if(matches.length) filters.set('registro','gt.'+matches.at(-1).registro);
-      const page=await api('/rest/v1/prospeccao_nao_exportados?'+filters,{token:accessToken});
+      const page=await api('/rest/v1/prospeccao_categorias_cnpj?'+filters,{token:accessToken});
       matches.push(...page);
       if(page.length<size) break;
     }
@@ -164,43 +161,21 @@ function downloadBatch(data,format){
   downloadFile(tableFile(data,format,{trackCalls:true}),'fitleadz-prospeccao.'+format);
 }
 
-async function exportNew(format){
-  if(exporting||!records.length) return;
-  exporting=true;
-  $('submit').disabled=true;
-  $('export-feedback').textContent='Registrando a exportação…';
-  render();
+function exportResults(format){
+  if(!records.length) return;
   const active=activeColumns();
-  pendingBatchId ||= crypto.randomUUID();
+  const batch=[active.map(([,title])=>title),...records.map(row=>active.map(([key])=>row[key]))];
   try {
-    const {registros}=await api('/rest/v1/rpc/registrar_exportacao',{
-      method:'POST',token:await token(),
-      body:{p_registros:records.map(row=>row.registro),p_lote:pendingBatchId}
-    });
-    const ids=new Set(registros);
-    const batch=records.filter(row=>ids.has(row.registro));
-    records=[];
-    pendingBatchId=undefined;
-    $('count').textContent='Faça outra busca para ver novos resultados.';
-    if(!batch.length){
-      $('export-feedback').textContent='Esses CNPJs já foram exportados nesta conta.';
-      return;
-    }
-    lastBatch=[active.map(([,title])=>title),...batch.map(row=>active.map(([key])=>row[key]))];
-    $('export-feedback').textContent=batch.length+' CNPJ(s) exportado(s) e ocultado(s).';
-    downloadBatch(lastBatch,format);
-  } catch {
-    $('export-feedback').textContent=records.length
-      ? 'Não foi possível confirmar a exportação. Tente novamente.'
-      : 'O lote foi registrado. Use os botões do último lote para baixar.';
-  } finally {
-    exporting=false;
-    $('submit').disabled=false;
+    downloadBatch(batch,format);
+    lastBatch=batch;
+    $('export-feedback').textContent=records.length+' CNPJ(s) exportado(s).';
     render();
+  } catch {
+    $('export-feedback').textContent='Não foi possível gerar o arquivo. Tente novamente.';
   }
 }
 for(const [id,format] of [['csv','csv'],['excel','xlsx']]){
-  $(id).onclick=()=>exportNew(format);
+  $(id).onclick=()=>exportResults(format);
   $('last-'+id).onclick=()=>downloadBatch(lastBatch,format);
 }
 $('submit').disabled=false;
