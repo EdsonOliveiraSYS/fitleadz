@@ -1,5 +1,5 @@
 import {$, api, element} from './core.js';
-import {tableFile,downloadFile} from './export.js';
+import {tableFile,downloadFile} from './export.js?v=10';
 import {regioes,pilotFilters} from './piloto-cnpj.js';
 import {municipios} from './municipios-br.js';
 

@@ -42,21 +42,66 @@ function zip(files) {
   const end = header(22,[[0,0x06054b50,4],[8,count],[10,count],[12,directoryLength,4],[16,offset,4]]);
   return new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
+function columnName(index) {
+  let title = '';
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
+    title = String.fromCharCode(65 + (n - 1) % 26) + title;
+  }
+  return title;
+}
+const excelStyles = namespace => `<styleSheet xmlns="${namespace}">
+  <fonts count="2">
+    <font><sz val="11"/><color rgb="FF241D32"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF4B267B"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF3EDF9"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="3">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+  </cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
 function excel(rows) {
   const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const packageNs = 'http://schemas.openxmlformats.org/package/2006/';
-  const sheet = rows.map((row,index) => '<row r="'+(index+1)+'">' + row.map((value,col) => {
-    const ref = String.fromCharCode(65+col)+(index+1);
-    return typeof value === 'number' ? '<c r="'+ref+'"><v>'+value+'</v></c>' :
-      '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xml(value)+'</t></is></c>';
-  }).join('')+'</row>').join('');
+  const headings = rows[0] || [];
+  const widths = headings.map(title => Math.max(9, String(title).length + 5));
+  for (const row of rows.slice(1)) {
+    row.forEach((value,col) => {
+      const needed = Math.min(48,String(value ?? '').length + 3);
+      widths[col] = Math.max(widths[col] ?? 9,needed);
+    });
+  }
+  const cols = widths.map((width,i) => `<col min="${i+1}" max="${i+1}" width="${width}" customWidth="1"/>`).join('');
+  const range = widths.length && rows.length ? 'A1:'+columnName(widths.length-1)+rows.length : '';
+  const sheet = rows.map((row,index) => {
+    const n = index + 1;
+    const style = index === 0 ? 1 : index % 2 === 0 ? 2 : 0;
+    const cells = row.map((value,col) => {
+      const ref = columnName(col)+n;
+      const prefix = `<c r="${ref}" s="${style}"`;
+      return typeof value === 'number' ? prefix+`><v>${value}</v></c>` :
+        prefix+` t="inlineStr"><is><t xml:space="preserve">${xml(value)}</t></is></c>`;
+    }).join('');
+    return `<row r="${n}"${index === 0 ? ' ht="26" customHeight="1"' : ''}>${cells}</row>`;
+  }).join('');
+  const view = '<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>';
   return zip({
-    '[Content_Types].xml':'<Types xmlns="'+packageNs+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '[Content_Types].xml':'<Types xmlns="'+packageNs+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels':'<Relationships xmlns="'+packageNs+'relationships"><Relationship Id="rId1" Type="'+office+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-    'xl/workbook.xml':'<workbook xmlns="'+spreadsheet+'" xmlns:r="'+office+'"><sheets><sheet name="Leads" sheetId="1" r:id="rId1"/></sheets></workbook>',
-    'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+packageNs+'relationships"><Relationship Id="rId1" Type="'+office+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
-    'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+spreadsheet+'"><sheetData>'+sheet+'</sheetData></worksheet>'
+    'xl/workbook.xml':'<workbook xmlns="'+spreadsheet+'" xmlns:r="'+office+'"><bookViews><workbookView/></bookViews><sheets><sheet name="Leads" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+packageNs+'relationships"><Relationship Id="rId1" Type="'+office+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+office+'/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml':excelStyles(spreadsheet),
+    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${spreadsheet}">${range ? '<dimension ref="'+range+'"/>' : ''}${view}<sheetFormatPr defaultRowHeight="19"/>${cols ? '<cols>'+cols+'</cols>' : ''}<sheetData>${sheet}</sheetData>${range ? '<autoFilter ref="'+range+'"/>' : ''}</worksheet>`
   });
 }
 function csv(rows) {
