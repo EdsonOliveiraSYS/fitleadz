@@ -8,8 +8,8 @@ export const regioes = {
   'Sul':['PR','RS','SC']
 };
 
-export function pilotFilters(params) {
-  const limit = Math.min(1000, Math.max(1, Number(params.get('limite')) || 100));
+export function pilotFilters(params, maxLimit = 1000) {
+  const limit = Math.min(maxLimit, Math.max(1, Math.floor(Number(params.get('limite'))) || 100));
   const filters = new URLSearchParams({
     select:'registro,nome,razao,regiao,cidade,telefone,email,endereco',
     order:'registro.asc'

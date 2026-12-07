@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prospecção · FitLeadz</title>
 <link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./prospecting.css">
-<script type="module" src="./prospeccao-online.js?v=8"></script>
+<script type="module" src="./prospeccao-online.js?v=9"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><img class="brand-logo" src="./zentryxfit.svg" alt="ZentryxFit" width="40" height="40"> FitLeadz</a><div class="actions"><a href="./admin.html">Painel de leads</a><button type="button" class="secondary" id="sign-out">Sair</button></div></header>
@@ -21,7 +21,7 @@
 </div>
 <label class="check"><input type="checkbox" name="interior" value="sim"> Só interior (excluir capitais)</label>
 <details><summary>Mais filtros</summary>
-<div class="filters"><label>Nome da empresa<input name="nome"></label><label>Limite de resultados<input type="number" name="limite" value="100" min="1" max="1000"></label><label>Abertas a partir de<input type="date" name="abertura_de"></label><label>Abertas até<input type="date" name="abertura_ate"></label></div>
+<div class="filters"><label>Nome da empresa<input name="nome"></label><label>Limite de resultados<input type="number" name="limite" value="300" min="1" max="5000"></label><label>Abertas a partir de<input type="date" name="abertura_de"></label><label>Abertas até<input type="date" name="abertura_ate"></label></div>
 <label class="check"><input type="checkbox" name="telefone" value="sim"> Com telefone</label>
 <label class="check"><input type="checkbox" name="email" value="sim"> Com e-mail</label>
 </details>
@@ -31,7 +31,10 @@
 </form>
 </section>
 <section class="card results" aria-label="Resultados">
-<div class="toolbar"><h2>Resultados</h2><div class="actions"><button id="csv" class="secondary" disabled>CSV</button><button id="excel" class="secondary" disabled>Excel</button></div></div>
+<div class="toolbar"><h2>Resultados</h2><div class="actions"><button id="csv" class="secondary" disabled>Exportar CSV</button><button id="excel" class="secondary" disabled>Exportar Excel</button></div></div>
+<p class="export-note">Os CNPJs exportados ficam ocultos nas próximas buscas da sua conta.</p>
+<p id="export-feedback" role="status"></p>
+<div class="actions" id="last-export" hidden><strong>Último lote desta aba</strong><button type="button" class="secondary" id="last-csv">Baixar CSV novamente</button><button type="button" class="secondary" id="last-excel">Baixar Excel novamente</button></div>
 <details><summary>Selecionar colunas</summary><div id="columns" class="filters column-picker"></div></details>
 <p id="count" aria-live="polite">Faça uma busca para ver os resultados.</p>
 <div class="table-scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
